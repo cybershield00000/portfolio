@@ -100,20 +100,34 @@
     "label": "Selected Work",
     "title": "Featured Projects",
     "techStack": "TECH STACK",
+    "project": "Project",
+    "live": "Live site",
+    "github": "GitHub",
+    "video": "Watch video",
+    "close": "Close",
     "items": {
+      "routeShield": {
+        "title": "RouteShield",
+        "short": "Weather-aware route planning for trucks.",
+        "description": "A React and Django app that generates route options, samples forecast weather at checkpoints’ estimated arrival times, scores risk using wind, rain, snow and load rules, and recommends a route based on weather risk. The map includes a weather heatmap and a 0–48 hour forecast slider.",
+        "tech": "React, TypeScript, Django, Leaflet, OpenRouteService, Open-Meteo"
+      },
       "snapGaza": {
+        "alt": "Snap Gaza profile card with a yellow Snapcode",
         "title": "Snap Gaza SaaS",
         "short": "A massive full-stack data management system for charity distribution.",
         "description": "Snap Gaza v2.0 is a comprehensive SaaS platform built for managing charity distribution operations at scale. It features a fully integrated Telegram Bot, complex multi-table database architecture, real-time dashboards, and automated reporting — serving thousands of families efficiently.",
         "tech": "Next.js, Supabase, Telegram Bot API, PostgreSQL, Tailwind CSS"
       },
       "portfolio": {
+        "alt": "Arabic portfolio homepage with Anas Helles’s portrait in dark mode",
         "title": "This Portfolio",
         "short": "The site you're viewing — built with advanced AI interaction & UI/UX.",
         "description": "A premium portfolio website showcasing advanced web technologies including Liquid Glassmorphism design, magnetic cursor interactions, fisheye lens distortion effects, full-page Framer Motion scroll snapping, and full bilingual (EN/AR) support with RTL layout.",
         "tech": "Next.js, Framer Motion, next-intl, Tailwind CSS, SVG Filters"
       },
       "eliteAcademy": {
+        "alt": "Blue Elite Academy wordmark with a shield above it",
         "title": "Elite Academy",
         "short": "A cybersecurity academy platform — supervised and managed by me.",
         "description": "Elite Academy is an educational platform focused on cybersecurity training and skill development. As the supervisor, I oversee curriculum design, student management, and platform operations to deliver high-quality learning experiences.",

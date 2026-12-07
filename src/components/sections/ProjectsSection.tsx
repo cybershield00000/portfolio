@@ -6,9 +6,30 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { X } from 'lucide-react';
 
-const projects = [
+type Project = {
+  key: string;
+  image: string;
+  hasImage: boolean;
+  links?: Partial<Record<'live' | 'github' | 'video', string>>;
+};
+
+const projects: Project[] = [
+  {
+    key: 'routeShield', image: '', hasImage: false,
+    links: {
+      live: 'https://spotter-weather-routing-rho.vercel.app',
+      github: 'https://github.com/cybershield00000/spotter-weather-routing',
+      video: 'https://youtu.be/nKDcZV4uDAg',
+    },
+  },
   { key: 'snapGaza', image: '/images/snap-gaza.png', hasImage: true },
-  { key: 'portfolio', image: '/images/portfolio.png', hasImage: true },
+  {
+    key: 'portfolio', image: '/images/portfolio.png', hasImage: true,
+    links: {
+      live: 'https://portfolio-anas1012.vercel.app',
+      github: 'https://github.com/cybershield00000/portfolio',
+    },
+  },
   { key: 'eliteAcademy', image: '/images/elite-academy.png', hasImage: true },
 ];
 
@@ -83,7 +104,7 @@ const TiltCard = ({
               {/* Uncropped sharp image */}
               <Image
                 src={project.image}
-                alt={t(`items.${project.key}.title`)}
+                alt={t(`items.${project.key}.alt`)}
                 fill
                 sizes="(max-width: 1024px) 100vw, 60vw"
                 className="object-contain p-2 sm:p-4 transition-transform duration-700 group-hover:scale-105"
@@ -100,9 +121,11 @@ const TiltCard = ({
         </div>
         <div className="flex-1 flex flex-col justify-between text-start w-full py-2">
           <div>
-            <span className="font-mono text-xs font-semibold text-accent mb-2 block tracking-widest uppercase">PROJECT 0{index + 1}</span>
+            <span className="font-mono text-xs font-semibold text-accent mb-2 block tracking-widest uppercase">{t('project')} 0{index + 1}</span>
             <h3 className="font-heading text-2xl md:text-3xl font-bold text-primary mb-4 group-hover:text-accent transition-colors">
-              {t(`items.${project.key}.title`)}
+              <button type="button" className="text-start cursor-pointer" aria-haspopup="dialog">
+                {t(`items.${project.key}.title`)}
+              </button>
             </h3>
             <p className="text-sm md:text-base text-secondary leading-relaxed mb-6">
               {t(`items.${project.key}.short`)}
@@ -119,6 +142,17 @@ const TiltCard = ({
                 </span>
               ))}
             </div>
+            {project.links && (
+              <div className="mt-5 flex flex-wrap gap-4">
+                {Object.entries(project.links).map(([label, href]) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+                    onClick={event => event.stopPropagation()}
+                    className="text-sm font-semibold text-accent underline underline-offset-4 focus-visible:outline-2">
+                    {t(label)}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </motion.div>
@@ -189,11 +223,14 @@ export function ProjectsSection() {
             onClick={() => setSelected(null)}
           >
             <motion.div
+              role="dialog"
+              aria-label={t(`items.${selected}.title`)}
               layoutId={`project-card-${selected}`}
               className="glass-card relative max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-3xl p-8 md:p-12"
               onClick={(e: React.MouseEvent) => e.stopPropagation()}
             >
               <button
+                aria-label={t('close')}
                 onClick={() => setSelected(null)}
                 className="absolute end-4 top-4 z-20 rounded-full bg-highlight/50 dark:bg-white/10 p-2 text-primary transition-colors hover:bg-accent hover:text-primary-foreground backdrop-blur-md"
                 data-magnetic
@@ -214,7 +251,7 @@ export function ProjectsSection() {
                   {/* Full sharp uncropped image */}
                   <Image
                     src={selectedProject.image}
-                    alt={t(`items.${selected}.title`)}
+                    alt={t(`items.${selected}.alt`)}
                     fill
                     sizes="(max-width: 768px) 100vw, 800px"
                     className="object-contain p-3 sm:p-5"

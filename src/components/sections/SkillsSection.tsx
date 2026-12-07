@@ -3,6 +3,7 @@
 import { useState, ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { FaServer } from 'react-icons/fa';
 import { SiVercel } from 'react-icons/si';
 import {
@@ -13,9 +14,12 @@ import {
 
 /* ─── Brand Icon Helper ──────────────────────────────────────── */
 const BrandIcon = ({ name, type = 'original' }: { name: string; type?: string }) => (
-  <img 
-    src={`https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${name}/${name}-${type}.svg`} 
-    alt={name} 
+  <Image
+    width={24}
+    height={24}
+    unoptimized
+    src={`/icons/${name}-${type}.svg`}
+    alt=""
     style={{ width: '1em', height: '1em', objectFit: 'contain' }} 
   />
 );

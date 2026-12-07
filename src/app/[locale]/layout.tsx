@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, ResolvingMetadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { Playfair_Display, Tajawal } from 'next/font/google';
@@ -18,12 +18,38 @@ const tajawal = Tajawal({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL('https://portfolio-anas1012.vercel.app'),
-  title: 'Anas Helles — Full-Stack Developer & Cybersecurity',
-  description:
-    'Premium portfolio of Anas Helles — a Full-Stack Developer & Cybersecurity student crafting seamless digital experiences.',
-};
+const title = 'Anas Helles | Software Engineer';
+const description = 'Anas Helles is a software engineer focused on full-stack development and cybersecurity.';
+
+const metadataBase = new URL('https://portfolio-anas1012.vercel.app');
+
+// The root image conventions supply the file paths, dimensions and cache keys.
+// Their URLs are resolved before this locale layout supplies the public origin.
+function publicImage(image: string | { url: string }) {
+  const descriptor = typeof image === 'string' ? { url: image } : image;
+  const { pathname, search } = new URL(descriptor.url, metadataBase);
+  return { ...descriptor, url: new URL(pathname + search, metadataBase) };
+}
+
+export async function generateMetadata(
+  _props: LocaleLayoutProps,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  const inherited = await parent;
+  return {
+    metadataBase,
+    title,
+    description,
+    openGraph: {
+      type: 'website', title, description,
+      images: inherited.openGraph?.images?.map(publicImage),
+    },
+    twitter: {
+      card: 'summary_large_image', title, description,
+      images: inherited.twitter?.images?.map(publicImage),
+    },
+  };
+}
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
