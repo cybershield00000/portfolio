@@ -4,18 +4,23 @@ import { useState } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { X } from 'lucide-react';
+import { ExternalLink, Play, X } from 'lucide-react';
+import { FaGithub } from 'react-icons/fa';
+
+type ProjectLinkKey = 'live' | 'github' | 'video';
 
 type Project = {
   key: string;
   image: string;
   hasImage: boolean;
-  links?: Partial<Record<'live' | 'github' | 'video', string>>;
+  links?: Partial<Record<ProjectLinkKey, string>>;
 };
 
 const projects: Project[] = [
   {
-    key: 'routeShield', image: '', hasImage: false,
+    key: 'routeShield',
+    image: '/images/routeshield.png',
+    hasImage: true,
     links: {
       live: 'https://spotter-weather-routing-rho.vercel.app',
       github: 'https://github.com/cybershield00000/spotter-weather-routing',
@@ -24,7 +29,9 @@ const projects: Project[] = [
   },
   { key: 'snapGaza', image: '/images/snap-gaza.png', hasImage: true },
   {
-    key: 'portfolio', image: '/images/portfolio.png', hasImage: true,
+    key: 'portfolio',
+    image: '/images/portfolio.png',
+    hasImage: true,
     links: {
       live: 'https://portfolio-anas1012.vercel.app',
       github: 'https://github.com/cybershield00000/portfolio',
@@ -33,13 +40,65 @@ const projects: Project[] = [
   { key: 'eliteAcademy', image: '/images/elite-academy.png', hasImage: true },
 ];
 
+const LINK_ICONS: Record<ProjectLinkKey, typeof ExternalLink | typeof FaGithub> = {
+  live: ExternalLink,
+  github: FaGithub,
+  video: Play,
+};
+
+/** Renders optional Live, GitHub, and Video action pills for a project. */
+function ProjectLinks({
+  links,
+  t,
+  stopPropagation = false,
+}: {
+  links?: Partial<Record<ProjectLinkKey, string>>;
+  t: (key: string) => string;
+  stopPropagation?: boolean;
+}) {
+  if (!links) return null;
+
+  const entries = (Object.entries(links) as [ProjectLinkKey, string | undefined][]).filter(
+    (entry): entry is [ProjectLinkKey, string] => Boolean(entry[1]),
+  );
+
+  if (entries.length === 0) return null;
+
+  return (
+    <div className="mt-5 flex flex-wrap gap-2">
+      {entries.map(([key, href]) => {
+        const Icon = LINK_ICONS[key];
+        const isPrimary = key === 'live';
+        return (
+          <a
+            key={key}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-magnetic
+            onClick={stopPropagation ? (event) => event.stopPropagation() : undefined}
+            className={
+              isPrimary
+                ? 'inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground transition-all hover:bg-primary/80 focus-visible:outline-2'
+                : 'inline-flex items-center gap-1.5 rounded-full border border-glass/40 dark:border-white/10 bg-highlight/50 dark:bg-white/[0.06] px-4 py-1.5 text-xs font-medium text-primary transition-all hover:border-accent/50 hover:text-accent focus-visible:outline-2'
+            }
+          >
+            <Icon className="h-3.5 w-3.5" />
+            <span>{t(key)}</span>
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
 const TiltCard = ({ 
   project, 
   index, 
   t, 
   setSelected 
 }: { 
-  project: typeof projects[0]; 
+  project: Project; 
   index: number;
   t: (key: string) => string;
   setSelected: (key: string) => void;
@@ -142,17 +201,7 @@ const TiltCard = ({
                 </span>
               ))}
             </div>
-            {project.links && (
-              <div className="mt-5 flex flex-wrap gap-4">
-                {Object.entries(project.links).map(([label, href]) => (
-                  <a key={label} href={href} target="_blank" rel="noopener noreferrer"
-                    onClick={event => event.stopPropagation()}
-                    className="text-sm font-semibold text-accent underline underline-offset-4 focus-visible:outline-2">
-                    {t(label)}
-                  </a>
-                ))}
-              </div>
-            )}
+            <ProjectLinks links={project.links} t={t} stopPropagation />
           </div>
         </div>
       </motion.div>
@@ -274,6 +323,7 @@ export function ProjectsSection() {
                 <p className="mt-2 text-sm text-secondary">
                   {t(`items.${selected}.tech`)}
                 </p>
+                <ProjectLinks links={selectedProject.links} t={t} />
               </div>
             </motion.div>
           </motion.div>

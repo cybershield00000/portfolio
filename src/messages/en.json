@@ -107,10 +107,11 @@
     "close": "Close",
     "items": {
       "routeShield": {
-        "title": "RouteShield",
-        "short": "Weather-aware route planning for trucks.",
-        "description": "A React and Django app that generates route options, samples forecast weather at checkpoints’ estimated arrival times, scores risk using wind, rain, snow and load rules, and recommends a route based on weather risk. The map includes a weather heatmap and a 0–48 hour forecast slider.",
-        "tech": "React, TypeScript, Django, Leaflet, OpenRouteService, Open-Meteo"
+        "alt": "RouteShield interface showing compared truck routes, weather checkpoints, and forecast heatmap between Dallas and Denver",
+        "title": "RouteShield — Weather-Aware Truck Routing",
+        "short": "Weather-aware truck routing: compares routes by forecast risk at ETA checkpoints and recommends the safest one on a live map.",
+        "description": "Full-stack app that compares truck routes by real weather risk. It samples forecasts at checkpoints along each route by estimated arrival time, scores wind, rain and snow against load-weight rules, and recommends the safest route on an interactive map with a 0–48 hour forecast heatmap.",
+        "tech": "React, TypeScript, Django, Leaflet, OpenRouteService, Open-Meteo, Vercel"
       },
       "snapGaza": {
         "alt": "Snap Gaza profile card with a yellow Snapcode",
