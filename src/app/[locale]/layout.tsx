@@ -1,30 +1,14 @@
 import type { Metadata, ResolvingMetadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
-import { Playfair_Display, Tajawal } from 'next/font/google';
+import { getMessages, getTranslations } from 'next-intl/server';
+import { jetbrainsMono, playfair, tajawalArabic, tajawalLatin } from '../fonts';
 import '../globals.css';
 
-const playfair = Playfair_Display({
-  variable: '--font-heading',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
-});
-
-const tajawal = Tajawal({
-  variable: '--font-body',
-  subsets: ['arabic', 'latin'],
-  weight: ['300', '400', '500', '700', '800'],
-  display: 'swap',
-});
-
 const title = 'Anas Helles | Software Engineer';
-const description = 'Anas Helles is a software engineer focused on full-stack development and cybersecurity.';
-
+const description =
+  'Anas Helles is a software engineer focused on full-stack development and cybersecurity.';
 const metadataBase = new URL('https://portfolio-anas1012.vercel.app');
 
-// The root image conventions supply the file paths, dimensions and cache keys.
-// Their URLs are resolved before this locale layout supplies the public origin.
 function publicImage(image: string | { url: string }) {
   const descriptor = typeof image === 'string' ? { url: image } : image;
   const { pathname, search } = new URL(descriptor.url, metadataBase);
@@ -40,16 +24,37 @@ export async function generateMetadata(
     metadataBase,
     title,
     description,
+    alternates: {
+      canonical: './',
+    },
     openGraph: {
-      type: 'website', title, description,
+      type: 'website',
+      title,
+      description,
       images: inherited.openGraph?.images?.map(publicImage),
     },
     twitter: {
-      card: 'summary_large_image', title, description,
+      card: 'summary_large_image',
+      title,
+      description,
       images: inherited.twitter?.images?.map(publicImage),
     },
   };
 }
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Anas Helles',
+  jobTitle: 'Software Engineer',
+  url: 'https://portfolio-anas1012.vercel.app',
+  email: 'mailto:cybershield00000@gmail.com',
+  sameAs: [
+    'https://github.com/cybershield00000',
+    'https://instagram.com/anas.div',
+    'https://t.me/Anas_div',
+  ],
+};
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -59,13 +64,16 @@ interface LocaleLayoutProps {
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale } = await params;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
-  const messages = await getMessages();
+  const [messages, navT] = await Promise.all([
+    getMessages(),
+    getTranslations({ locale, namespace: 'nav' }),
+  ]);
 
   return (
     <html
       lang={locale}
       dir={dir}
-      className={`${playfair.variable} ${tajawal.variable} dark h-full antialiased`}
+      className={`${playfair.variable} ${tajawalArabic.variable} ${tajawalLatin.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -85,12 +93,21 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         />
       </head>
       <body
-        className="min-h-full bg-background text-foreground transition-colors duration-500"
-        style={{ fontFamily: 'var(--font-body), sans-serif' }}
+        className="min-h-full bg-background text-foreground transition-colors duration-300"
+        style={{ fontFamily: 'var(--font-body-ar), var(--font-body-en), sans-serif' }}
       >
+        <a href="#main-content" className="skip-link">
+          {navT('skipToContent')}
+        </a>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
       </body>
     </html>
   );

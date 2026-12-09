@@ -7,12 +7,15 @@
     "cta_projects": "View Projects",
     "cta_contact": "Contact Me",
     "cta_cv": "Download CV",
-    "portrait_alt": "Portrait of Anas Helles"
+    "portrait_alt": "Portrait of Anas Helles",
+    "status": "Full-Stack & Cybersecurity • Available",
+    "scrollHint": "Scroll to explore"
   },
   "skills": {
     "label": "Technical Arsenal",
     "title": "Expertise & Skills",
     "subtitle": "Technologies and tools I use to bring ideas to life with precision and performance.",
+    "allCategories": "All",
 
     "skillsList": {
       "0": "React.js",
@@ -87,6 +90,8 @@
   "services": {
     "label": "What I Do",
     "title": "Work Services",
+    "stageNote": "Security-first architecture and software craft across every layer.",
+    "activeIndex": "Active discipline",
     "items": {
       "0": "Malware Analysis, Prevention & Security Enhancement",
       "1": "Data Encryption & Protection",
@@ -105,6 +110,11 @@
     "github": "GitHub",
     "video": "Watch video",
     "close": "Close",
+    "dragHint": "Drag cards or use arrows",
+    "previous": "Previous project",
+    "next": "Next project",
+    "inspect": "Details",
+    "previewPlay": "Preview",
     "items": {
       "routeShield": {
         "alt": "RouteShield interface showing compared truck routes, weather checkpoints, and forecast heatmap between Dallas and Denver",
@@ -155,6 +165,16 @@
     "skills": "Skills",
     "services": "Services",
     "projects": "Projects",
-    "contact": "Contact"
+    "contact": "Contact",
+    "skipToContent": "Skip to content",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "toggleThemeLight": "Switch to light mode",
+    "toggleThemeDark": "Switch to dark mode",
+    "switchLang": "Switch language to Arabic"
+  },
+  "footer": {
+    "rights": "Engineered by Anas Helles.",
+    "backToTop": "Back to top"
   }
 }

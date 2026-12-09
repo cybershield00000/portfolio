@@ -1,78 +1,131 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, useSpring, useMotionValue } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { useLocale } from 'next-intl';
+import { hasFinePointer, prefersReducedMotion } from '@/engine/env';
+import { initMagneticTargets } from '@/engine/magnetic';
 
-import { CursorTrail } from './CursorTrail';
-
+/**
+ * Subtle pointer follower ring & magnetic button driver.
+ * Strictly enabled only on `(hover: hover) and (pointer: fine)` devices
+ * with reduced motion disabled, and never hides the native cursor.
+ */
 export function MagneticCursor() {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  // Snappy tracking
-  const dotX = useSpring(mouseX, { stiffness: 1000, damping: 40, mass: 0.1 });
-  const dotY = useSpring(mouseY, { stiffness: 1000, damping: 40, mass: 0.1 });
+  const locale = useLocale();
+  const ringRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const handleFirstMove = () => {
-      setIsVisible(true);
-      window.removeEventListener('mousemove', handleFirstMove);
-    };
-    window.addEventListener('mousemove', handleFirstMove);
-
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
-
-      const target = e.target as HTMLElement;
-      // Hover effect on any interactive element
-      if (target.closest('button') || target.closest('a') || target.closest('[data-magnetic]')) {
-        setIsHovered(true);
-      } else {
-        setIsHovered(false);
-      }
+    const syncCapability = () => {
+      setEnabled(hasFinePointer() && !prefersReducedMotion());
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    syncCapability();
+    const pointerMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    pointerMq.addEventListener('change', syncCapability);
+    motionMq.addEventListener('change', syncCapability);
+
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mousemove', handleFirstMove);
+      pointerMq.removeEventListener('change', syncCapability);
+      motionMq.removeEventListener('change', syncCapability);
     };
-  }, [mouseX, mouseY]);
+  }, []);
 
-  if (!isVisible) return null;
+  useEffect(() => {
+    if (!enabled) return;
+
+    const cleanupMagnetic = initMagneticTargets(document);
+    const ring = ringRef.current;
+    const labelEl = labelRef.current;
+    if (!ring || !labelEl) {
+      return cleanupMagnetic;
+    }
+
+    gsap.set(ring, { xPercent: -50, yPercent: -50, autoAlpha: 0, scale: 0.7 });
+
+    const xTo = gsap.quickTo(ring, 'x', { duration: 0.34, ease: 'power3.out' });
+    const yTo = gsap.quickTo(ring, 'y', { duration: 0.34, ease: 'power3.out' });
+
+    let visible = false;
+    let currentLabel = '';
+    let activeInteractive = false;
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+
+      xTo(e.clientX);
+      yTo(e.clientY);
+
+      if (!visible) {
+        visible = true;
+        gsap.to(ring, { autoAlpha: 1, scale: 1, duration: 0.2, ease: 'power3.out' });
+      }
+
+      const el = e.target as HTMLElement | null;
+      const cursorHost = el?.closest<HTMLElement>('[data-cursor]');
+      const interactive = Boolean(
+        el?.closest('a, button, [role="button"], [data-magnetic]'),
+      );
+
+      const nextLabel = cursorHost?.dataset.cursor || '';
+      if (nextLabel !== currentLabel) {
+        currentLabel = nextLabel;
+        labelEl.textContent = nextLabel;
+        if (nextLabel) {
+          ring.dataset.mode = 'label';
+          gsap.to(ring, { scale: 1, duration: 0.22, ease: 'power3.out' });
+        } else {
+          delete ring.dataset.mode;
+          gsap.to(ring, {
+            scale: interactive ? 1.55 : 1,
+            duration: 0.22,
+            ease: 'power3.out',
+          });
+        }
+      } else if (interactive !== activeInteractive && !currentLabel) {
+        activeInteractive = interactive;
+        gsap.to(ring, {
+          scale: interactive ? 1.55 : 1,
+          duration: 0.2,
+          ease: 'power3.out',
+        });
+      }
+      activeInteractive = interactive;
+    };
+
+    const onLeave = () => {
+      visible = false;
+      currentLabel = '';
+      labelEl.textContent = '';
+      delete ring.dataset.mode;
+      gsap.to(ring, { autoAlpha: 0, scale: 0.7, duration: 0.18, ease: 'power3.out' });
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerleave', onLeave);
+
+    return () => {
+      cleanupMagnetic();
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerleave', onLeave);
+    };
+  }, [enabled, locale]);
+
+  if (!enabled) return null;
 
   return (
-    <>
-      <CursorTrail />
-      <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[9999] -translate-x-1/2 -translate-y-1/2 border-solid"
-        style={{ x: dotX, y: dotY }}
-        initial={{
-          width: 16,
-          height: 16,
-          backgroundColor: 'rgba(255, 255, 255, 1)',
-          borderColor: 'rgba(212, 175, 55, 0)',
-          borderWidth: 0,
-        }}
-        animate={{
-          width: isHovered ? 64 : 16,
-          height: isHovered ? 64 : 16,
-          borderRadius: '50%',
-          backgroundColor: isHovered ? 'rgba(255, 255, 255, 0)' : 'rgba(255, 255, 255, 1)',
-          borderColor: isHovered ? 'rgba(212, 175, 55, 0.8)' : 'rgba(212, 175, 55, 0)',
-          borderWidth: isHovered ? 2 : 0,
-        }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      >
-        {/* If we want the mix-blend dot to remain inside the hollow ring */}
-        {!isHovered && (
-          <div className="w-full h-full rounded-full bg-white mix-blend-difference" />
-        )}
-      </motion.div>
-    </>
+    <div
+      ref={ringRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed left-0 top-0 z-[9998] flex h-8 w-8 items-center justify-center rounded-full border border-signal/70 bg-signal/10 transition-[width,height,background-color,border-color] duration-200 will-change-transform data-[mode=label]:h-auto data-[mode=label]:w-auto data-[mode=label]:border-signal data-[mode=label]:bg-primary data-[mode=label]:px-3 data-[mode=label]:py-1 data-[mode=label]:shadow-lg"
+    >
+      <span
+        ref={labelRef}
+        className="font-mono text-[10px] font-semibold uppercase tracking-wider text-primary-foreground select-none"
+      />
+    </div>
   );
 }
